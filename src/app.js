@@ -37,6 +37,16 @@ app.get('/', (req, res) => {
   });
 });
 
+app.get('/health', (req, res) => {
+  const dbUp = mongoose.connection.readyState === 1;
+  res.status(dbUp ? 200 : 503).json({
+    status: dbUp ? 'ok' : 'degraded',
+    db: dbUp ? 'up' : 'down',
+    uptimeSec: Math.round(process.uptime()),
+    version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || 'local'
+  });
+});
+
 app.use('/notes', notesRouter);
 
 app.use((err, req, res, next) => {
